@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Угадай число</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 50px;
+    }
+
+    input {
+      font-size: 18px;
+      padding: 5px;
+    }
+
+    button {
+      font-size: 18px;
+      padding: 5px 15px;
+      margin-left: 10px;
+      cursor: pointer;
+    }
+
+    p {
+      font-size: 20px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Угадай число от 1 до 100</h2>
+
+<input type="number" id="guess" min="1" max="100">
+<button onclick="check()">Проверить</button>
+
+<p id="result"></p>
+
+<script>
+  let secret = Math.floor(Math.random() * 100) + 1;
+  let result = document.getElementById('result');
+
+  function check() {
+    let userNumber = Number(document.getElementById('guess').value);
+
+    if (!userNumber) {
+      result.textContent = 'Введите число';
+      return;
+    }
+
+    if (userNumber < secret) {
+      result.textContent = 'Введите число побольше';
+    } else if (userNumber > secret) {
+      result.textContent = 'Введите число поменьше';
+    } else {
+      result.textContent = 'Вы угадали! 🎉';
+    }
+  }
+</script>
+
+</body>
+</html>

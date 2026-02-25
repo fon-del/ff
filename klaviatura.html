@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Экранная клавиатура RU/EN</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, sans-serif;
+    background: #f7f7f7;
+    padding: 30px;
+    text-align: center;
+  }
+  input {
+    width: 500px;
+    height: 40px;
+    font-size: 18px;
+    margin-bottom: 20px;
+    padding: 5px 10px;
+  }
+  .keyboard {
+    display: inline-block;
+  }
+  .row {
+    margin-bottom: 5px;
+  }
+  .key {
+    display: inline-block;
+    width: 45px;
+    height: 45px;
+    line-height: 45px;
+    margin: 2px;
+    background: #fff;
+    border: 1px solid #999;
+    border-radius: 6px;
+    cursor: pointer;
+    user-select: none;
+    font-weight: bold;
+  }
+  .key.wide {
+    width: 80px;
+  }
+  .key.space {
+    width: 250px;
+  }
+  .key.active {
+    background: #cce0ff;
+  }
+</style>
+</head>
+<body>
+
+<h2>Экранная клавиатура RU/EN</h2>
+<input type="text" id="input" placeholder="Кликайте по клавишам">
+
+<div class="keyboard" id="keyboard"></div>
+
+<script>
+const layouts = {
+  en: [
+    ['1','2','3','4','5','6','7','8','9','0'],
+    ['q','w','e','r','t','y','u','i','o','p'],
+    ['a','s','d','f','g','h','j','k','l'],
+    ['Caps','z','x','c','v','b','n','m','Backspace'],
+    ['RU/EN','Space']
+  ],
+  ru: [
+    ['1','2','3','4','5','6','7','8','9','0'],
+    ['й','ц','у','к','е','н','г','ш','щ','з'],
+    ['ф','ы','в','а','п','р','о','л','д'],
+    ['Caps','я','ч','с','м','и','т','ь','Backspace'],
+    ['RU/EN','Space']
+  ]
+};
+
+let currentLayout = 'en';
+let caps = false;
+
+const keyboardContainer = document.getElementById('keyboard');
+const input = document.getElementById('input');
+
+function createKeyboard() {
+  keyboardContainer.innerHTML = '';
+  layouts[currentLayout].forEach(row => {
+    const rowDiv = document.createElement('div');
+    rowDiv.classList.add('row');
+    row.forEach(key => {
+      const keyDiv = document.createElement('div');
+      keyDiv.textContent = key;
+      keyDiv.classList.add('key');
+      if (['Caps','Backspace','RU/EN'].includes(key)) keyDiv.classList.add('wide');
+      if (key === 'Space') keyDiv.classList.add('space');
+      keyDiv.addEventListener('click', () => handleKey(key));
+      rowDiv.appendChild(keyDiv);
+    });
+    keyboardContainer.appendChild(rowDiv);
+  });
+  updateKeys();
+  highlightCaps();
+}
+
+function handleKey(key) {
+  if (key === 'Caps') {
+    caps = !caps;
+    updateKeys();
+    highlightCaps();
+  } else if (key === 'Backspace') {
+    input.value = input.value.slice(0, -1);
+  } else if (key === 'Space') {
+    input.value += ' ';
+  } else if (key === 'RU/EN') {
+    currentLayout = currentLayout === 'en' ? 'ru' : 'en';
+    createKeyboard();
+  } else {
+    input.value += caps ? key.toUpperCase() : key;
+  }
+  input.focus();
+}
+
+function updateKeys() {
+  document.querySelectorAll('.key').forEach(k => {
+    if (k.textContent.length === 1 && /[a-zа-яё]/i.test(k.textContent)) {
+      k.textContent = caps ? k.textContent.toUpperCase() : k.textContent.toLowerCase();
+    }
+  });
+}
+
+function highlightCaps() {
+  document.querySelectorAll('.key').forEach(k => {
+    if (k.textContent.toLowerCase() === 'caps') {
+      k.classList.toggle('active', caps);
+    }
+  });
+}
+
+createKeyboard();
+</script>
+
+</body>
+</html>

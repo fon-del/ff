@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Игра "Угадай ячейку"</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      text-align: center;
+      background-color: #f4f4f9;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 { margin-bottom: 10px; }
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(6, 50px);
+      grid-template-rows: repeat(6, 50px);
+      gap: 5px;
+      justify-content: center;
+      margin: 20px auto;
+    }
+    .cell {
+      width: 50px;
+      height: 50px;
+      background-color: #ddd;
+      border: 1px solid #aaa;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    .cell.correct { background-color: #4caf50; }
+    .cell.wrong { background-color: #f44336; }
+    #timer, #status, #progress, #message {
+      margin-top: 10px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    #message { font-size: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Игра "Угадай ячейку"</h1>
+  <div id="timer">Время: 50</div>
+  <div id="status">Кликните на клетку, чтобы начать!</div>
+  <div id="progress">Найдено: 0 из 10</div>
+  <div id="grid"></div>
+  <div id="message"></div>
+
+  <script>
+    const grid = document.getElementById('grid');
+    const timerEl = document.getElementById('timer');
+    const statusEl = document.getElementById('status');
+    const progressEl = document.getElementById('progress');
+    const messageEl = document.getElementById('message');
+
+    let timeLeft = 50;
+    let interval;
+    const totalTargets = 10;
+    let targetCells = new Set();
+    let foundCells = new Set();
+
+    // создаём таблицу 6x6
+    for (let i = 0; i < 36; i++) {
+      const cell = document.createElement('div');
+      cell.classList.add('cell');
+      cell.dataset.index = i;
+      cell.addEventListener('click', handleClick);
+      grid.appendChild(cell);
+    }
+
+    // выбираем 10 случайных клеток
+    while (targetCells.size < totalTargets) {
+      targetCells.add(Math.floor(Math.random() * 36));
+    }
+
+    function handleClick(e) {
+      const cell = e.target;
+      const index = parseInt(cell.dataset.index);
+
+      // если уже кликали — игнорируем
+      if (cell.classList.contains('correct') || cell.classList.contains('wrong')) return;
+
+      if (targetCells.has(index)) {
+        foundCells.add(index);
+        cell.classList.add('correct');
+        statusEl.textContent = "Вы угадали ячейку!";
+      } else {
+        cell.classList.add('wrong');
+        statusEl.textContent = "Мимо! Попробуйте другую.";
+      }
+
+      progressEl.textContent = `Найдено: ${foundCells.size} из ${totalTargets}`;
+      checkWin();
+    }
+
+    function checkWin() {
+      if (foundCells.size === totalTargets) {
+        clearInterval(interval);
+        messageEl.textContent = "Поздравляем! Вы нашли все клетки!";
+        disableClicks();
+      }
+    }
+
+    function startTimer() {
+      interval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = "Время: " + timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(interval);
+          messageEl.textContent = "Время вышло! Вы проиграли.";
+          disableClicks();
+        }
+      }, 1000);
+    }
+
+    function disableClicks() {
+      grid.querySelectorAll('.cell').forEach(cell => cell.removeEventListener('click', handleClick));
+    }
+
+    startTimer();
+  </script>
+</body>
+</html>
